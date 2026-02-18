@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Napoléon : héros ou dictateur ?</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#101a33;
+      --text:#e9eefc;
+      --muted:#b9c3e6;
+      --accent:#7aa2ff;
+      --accent2:#7dffcf;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(122,162,255,.20), transparent 55%),
+        radial-gradient(900px 500px at 80% 20%, rgba(125,255,207,.14), transparent 55%),
+        radial-gradient(900px 500px at 50% 90%, rgba(122,162,255,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    h1,h2,p{margin:0}
+
+    /* Start screen */
+    .chooser{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .chooser-card{
+      width:min(980px, 100%);
+      background: rgba(16,26,51,.72);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding:20px;
+      display:grid;
+      gap:16px;
+    }
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 14px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      background: rgba(255,255,255,.04);
+      font-size:14px;
+      width: fit-content;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(122,162,255,.12);
+    }
+    .chooser-title{
+      font-size: clamp(26px, 3.6vw, 44px);
+      line-height:1.12;
+      letter-spacing:.2px;
+    }
+    .chooser-sub{
+      color:var(--muted);
+      max-width: 75ch;
+      font-size: 16px;
+    }
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 820px){
+      .choices{grid-template-columns: 1fr 1fr;}
+    }
+    button{
+      font-family: inherit;
+    }
+    .choice-btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      border-radius: 16px;
+      padding:16px;
+      text-align:left;
+      cursor:pointer;
+      transition: transform .08s ease, background .12s ease, border-color .12s ease;
+    }
+    .choice-btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06);}
+    .choice-btn:active{transform: translateY(0px);}
+    .choice-title{
+      font-weight:700;
+      font-size:18px;
+      margin-bottom:6px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .mini{
+      width:10px;height:10px;border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .choice-desc{
+      color: var(--muted);
+      font-size:14px;
+    }
+    .hint{
+      color: rgba(185,195,230,.78);
+      font-size: 13px;
+      border-top:1px solid var(--line);
+      padding-top:12px;
+    }
+
+    /* App header */
+    header.app{
+      padding:40px 18px 18px;
+      max-width: 1000px;
+      margin: 0 auto;
+      display:none;
+    }
+    header.app.show{display:block;}
+    header.app h1{
+      margin:16px 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height:1.15;
+    }
+    header.app .sub{
+      color:var(--muted);
+      max-width: 70ch;
+      font-size: 16px;
+    }
+    .topbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      margin-top:14px;
+    }
+    .mode-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .switch{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .switch button{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size: 13px;
+    }
+    .switch button.active{
+      border-color: rgba(122,162,255,.55);
+      background: rgba(122,162,255,.12);
+    }
+
+    /* Main content */
+    main{
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 18px 64px;
+      display:none;
+      gap:18px;
+    }
+    main.show{display:grid;}
+
+    .card{
+      background: rgba(16,26,51,.72);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .card h2{margin:0 0 8px;font-size:20px;}
+    .meta{
+      margin:0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+    }
+    .pill b{color:var(--text); font-weight:600}
+    .divider{height:1px;background: var(--line);margin: 14px 0;}
+    .section-title{
+      margin:0 0 10px;
+      font-weight:700;
+      font-size:16px;
+      letter-spacing:.3px;
+      text-transform: uppercase;
+      opacity:.95;
+    }
+    p{margin:0 0 12px}
+    p:last-child{margin-bottom:0}
+    .quote{
+      padding:14px;
+      border-left: 4px solid rgba(122,162,255,.55);
+      background: rgba(255,255,255,.04);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    /* Forced modes */
+    .forced-desktop .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    .forced-mobile .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    .forced-mobile p{font-size:16px;}
+
+    /* Default responsive grid */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:18px;
+    }
+    @media (min-width: 900px){
+      .grid{grid-template-columns: 1fr 1fr;}
+    }
+
+    footer{
+      max-width:1000px;
+      margin:0 auto;
+      padding: 0 18px 40px;
+      color: rgba(185,195,230,.75);
+      font-size: 13px;
+      display:none;
+    }
+    footer.show{display:block;}
+
+    /* Debug panel (hidden by default) */
+    .debug{
+      display:none;
+      position:fixed;
+      left:12px; bottom:12px;
+      background: rgba(0,0,0,.45);
+      border:1px solid var(--line);
+      padding:10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: rgba(233,238,252,.9);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Start screen -->
+  <section class="chooser" id="chooser">
+    <div class="chooser-card">
+      <div class="badge"><span class="dot"></span><span>Choix de l’affichage</span></div>
+      <h1 class="chooser-title">Napoléon : héros ou dictateur ?</h1>
+      <p class="chooser-sub">
+        Choisis une version avant d’ouvrir le site. Tu peux changer après avec les boutons en haut.
+      </p>
+
+      <div class="choices">
+        <button class="choice-btn" id="chooseMobile" type="button">
+          <div class="choice-title"><span class="mini"></span>Version mobile</div>
+          <div class="choice-desc">1 colonne, texte un peu plus grand, style “téléphone”.</div>
+        </button>
+
+        <button class="choice-btn" id="chooseDesktop" type="button">
+          <div class="choice-title"><span class="mini"></span>Version ordi</div>
+          <div class="choice-desc">2 colonnes, style “écran large”.</div>
+        </button>
+      </div>
+
+      <div class="hint">
+        Si ça ne réagit pas : vérifie que tu as bien enregistré le fichier en <b>.html</b> et que tu l’ouvres dans un navigateur.
+      </div>
+    </div>
+  </section>
+
+  <!-- Header -->
+  <header class="app" id="appHeader">
+    <div class="badge">
+      <span class="dot"></span>
+      <span>Oral d’Histoire – 3ᵉ – 2 élèves (≈ 5 minutes chacun)</span>
+    </div>
+
+    <h1>Napoléon : héros ou dictateur ?</h1>
+    <p class="sub">
+      Texte à lire à deux pendant un oral : Élève 1 (plutôt “héros”), Élève 2 (plutôt “dictateur”), puis conclusion commune.
+    </p>
+
+    <div class="topbar">
+      <span class="mode-pill">Mode actuel : <b id="modeLabel" style="color:var(--text);font-weight:600;">—</b></span>
+
+      <div class="switch">
+        <button type="button" id="btnMobile">Mobile</button>
+        <button type="button" id="btnDesktop">Ordi</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main id="appMain">
+    <section class="grid">
+      <article class="card">
+        <h2>ÉLÈVE 1 — Napoléon : un héros ?</h2>
+        <div class="meta">
+          <span class="pill"><span class="mini"></span>Durée : <b>~5 minutes</b></span>
+          <span class="pill">Rôle : <b>modernisateur / réformes</b></span>
+        </div>
+
+        <div class="divider"></div>
+
+        <p>Bonjour, aujourd’hui on va parler de Napoléon et essayer de répondre à la question : est-ce que c’était un héros ou un dictateur ?</p>
+        <p>Déjà, pour comprendre, il faut voir le contexte. À la fin de la Révolution française, la France est en gros bazar. Il y a eu la Terreur, des exécutions, plusieurs changements de gouvernement… Bref, le pays est instable et les gens sont fatigués.</p>
+        <p>En 1799, Napoléon fait un coup d’État et prend le pouvoir. Ce n’est pas très démocratique, mais à ce moment-là beaucoup de Français veulent surtout que ça s’arrête et que le pays se stabilise. Donc il est plutôt bien accueilli.</p>
+
+        <p class="section-title">Les réformes importantes</p>
+
+        <p>Ensuite, il met en place plusieurs réformes importantes. La plus connue, c’est le Code civil en 1804. Ce texte dit que tous les citoyens sont égaux devant la loi et que la propriété privée est protégée. Aujourd’hui encore, notre système juridique vient en partie de là. Donc ça montre qu’il a laissé une trace durable.</p>
+        <p>Il crée aussi les lycées, pour former les futurs fonctionnaires. Il met en place les préfets pour mieux organiser le pays. Il crée la Banque de France pour stabiliser l’économie. Il signe le Concordat avec le pape pour calmer les tensions religieuses.</p>
+        <p>Franchement, quand on voit tout ça, on peut dire qu’il a modernisé la France. Beaucoup de choses qu’on connaît aujourd’hui viennent de lui.</p>
+
+        <p class="section-title">Le côté “grandeur”</p>
+
+        <p>En plus, militairement, c’est un vrai génie stratégique. Il gagne de grandes batailles comme Austerlitz. À un moment, il domine presque toute l’Europe. La France devient très puissante.</p>
+        <p>Donc si on regarde cet aspect-là, on peut le voir comme un héros : il remet de l’ordre, il réforme le pays, il rend la France forte. Mais ce n’est qu’une partie de l’histoire.</p>
+      </article>
+
+      <article class="card">
+        <h2>ÉLÈVE 2 — Napoléon : un dictateur ?</h2>
+        <div class="meta">
+          <span class="pill"><span class="mini"></span>Durée : <b>~5 minutes</b></span>
+          <span class="pill">Rôle : <b>pouvoir / libertés / guerres</b></span>
+        </div>
+
+        <div class="divider"></div>
+
+        <p>Maintenant, on va voir l’autre côté. Même si Napoléon a fait des choses positives, il concentre de plus en plus le pouvoir.</p>
+        <p>Au début, il est Premier consul. Ensuite, il devient consul à vie. Puis en 1804, il se fait sacrer empereur. Donc en réalité, il remet une forme de monarchie, mais avec lui à la place du roi. Ce n’est plus vraiment une république.</p>
+
+        <p class="section-title">Libertés limitées</p>
+
+        <p>Il contrôle les élections avec des plébiscites. Il limite la liberté de la presse : les journaux sont censurés. Les opposants sont surveillés par la police. On ne peut pas vraiment dire que c’est une démocratie.</p>
+        <p>Même le Code civil, qui parle d’égalité, ne donne pas les mêmes droits aux femmes. Elles sont sous l’autorité de leur mari. Donc l’égalité est limitée.</p>
+
+        <p class="section-title">Les guerres</p>
+
+        <p>Ensuite, il y a les guerres. Au début, il gagne beaucoup. Mais à force de vouloir tout contrôler en Europe, il lance des campagnes très risquées.</p>
+        <p>La campagne de Russie en 1812 est un désastre. Des centaines de milliers de soldats meurent à cause du froid, de la faim et des combats.</p>
+        <p>Finalement, il est battu à Waterloo en 1815 et exilé. Ses guerres ont causé énormément de morts en Europe. Donc on peut se demander si sa volonté de grandeur n’a pas coûté trop cher.</p>
+        <p>Donc si on regarde cet aspect-là, Napoléon ressemble plus à un dictateur : il dirige seul, limite les libertés et fait passer sa puissance avant la démocratie.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Conclusion (ensemble)</h2>
+      <div class="meta">
+        <span class="pill"><span class="mini"></span>Durée : <b>~1 minute</b></span>
+        <span class="pill">À dire : <b>à deux</b></span>
+      </div>
+
+      <div class="quote">
+        <p>Pour conclure, Napoléon est un personnage compliqué.</p>
+        <p>D’un côté, il a modernisé la France et laissé des réformes importantes. De l’autre, il a concentré le pouvoir et limité les libertés.</p>
+        <p>Donc au final, on pense qu’il est à la fois un héros et un dictateur. Tout dépend du point de vue qu’on adopte.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="appFooter">
+    Astuce : pour tenir ~5 minutes chacun, parle lentement, marque des pauses après chaque paragraphe,
+    et fais des petites transitions (ex : “maintenant je passe aux réformes”, “ensuite je parle des guerres”).
+  </footer>
+
+  <script>
+    // Fix classique: s'assurer que le JS s'exécute après le chargement du HTML
+    document.addEventListener("DOMContentLoaded", () => {
+      const chooser = document.getElementById("chooser");
+      const appHeader = document.getElementById("appHeader");
+      const appMain = document.getElementById("appMain");
+      const appFooter = document.getElementById("appFooter");
+
+      const chooseMobile = document.getElementById("chooseMobile");
+      const chooseDesktop = document.getElementById("chooseDesktop");
+      const btnMobile = document.getElementById("btnMobile");
+      const btnDesktop = document.getElementById("btnDesktop");
+      const modeLabel = document.getElementById("modeLabel");
+
+      function showApp() {
+        chooser.style.display = "none";
+        appHeader.classList.add("show");
+        appMain.classList.add("show");
+        appFooter.classList.add("show");
+      }
+
+      function setMode(mode){
+        // mode: "mobile" | "desktop"
+        document.body.classList.remove("forced-mobile", "forced-desktop");
+        document.body.classList.add(mode === "mobile" ? "forced-mobile" : "forced-desktop");
+
+        modeLabel.textContent = mode === "mobile" ? "Mobile" : "Ordi";
+        btnMobile.classList.toggle("active", mode === "mobile");
+        btnDesktop.classList.toggle("active", mode === "desktop");
+
+        try { localStorage.setItem("napoleon_view_mode", mode); } catch(e) {}
+
+        showApp();
+      }
+
+      // Si déjà un choix sauvegardé
+      let saved = null;
+      try { saved = localStorage.getItem("napoleon_view_mode"); } catch(e) {}
+      if(saved === "mobile" || saved === "desktop"){
+        setMode(saved);
+      }
+
+      // Clics (écran de départ)
+      if(chooseMobile) chooseMobile.addEventListener("click", () => setMode("mobile"));
+      if(chooseDesktop) chooseDesktop.addEventListener("click", () => setMode("desktop"));
+
+      // Clics (boutons en haut)
+      if(btnMobile) btnMobile.addEventListener("click", () => setMode("mobile"));
+      if(btnDesktop) btnDesktop.addEventListener("click", () => setMode("desktop"));
+    });
+  </script>
+</body>
+</html>
